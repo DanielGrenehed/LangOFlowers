@@ -235,6 +235,12 @@
       search_el.addEventListener('input', function () {
         filterFlowers(this.value);
       });
+      
+      function setup() {
+        //db = [...db.entries()].sort((a, b) => a[1][0].localeCompare(b[1][0]));
+        filterFlowers(search_el.value);
+        scrollToHash();
+      }
 
       window.addEventListener("hashchange", scrollToHash);
 
@@ -242,6 +248,7 @@
         const hadController = !!navigator.serviceWorker.controller;
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
+          console.log('[PWA] Controller changed:', navigator.serviceWorker.controller);
           if (!hadController || refreshing) return;
           refreshing = true;
           window.location.reload();
@@ -252,15 +259,11 @@
             const registration = await navigator.serviceWorker.
               register('/sw.js', { updateViaCache: 'none'});
             await registration.update();
+            console.log('[PWA] Service worker registered:', registration.scope);
           } catch (error) {
-            console.warn('PWA update check failed:', error);
+            console.warn('[PWA] update check failed:', error);
           }
         });
-      }
-      function setup() {
-        //db = [...db.entries()].sort((a, b) => a[1][0].localeCompare(b[1][0]));
-        filterFlowers(search_el.value);
-        scrollToHash();
       }
     </script>
     <script src="lof.js" onload="setup()"></script>
