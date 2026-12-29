@@ -9,6 +9,8 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  console.log('[SW] Fetch intercepted:', event.request.url);
+ 
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
