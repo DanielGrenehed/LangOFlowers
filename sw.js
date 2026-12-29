@@ -20,8 +20,26 @@ self.addEventListener('fetch', event => {
     url.hostname === 'fonts.gstatic.com';
   if (!allowed) return;
 
+  const cachePromise = caches.open(CACHE);
+
+  const cacheUpdate = cachePromise.then(async cache => {
+    const response = await fetch(
+      new Request(request, {cache: 'no-store'})
+    );
+     
+    if (response.ok && response.type !== 'opaque') {
+      await cache.put(request, response.clone());
+      console.log('[SW] Cache updated:', request.url);
+    }
+    return response;
+  });
+
+  event.waitUntil(cacheUpdate.catch(error => {
+    console.warn('[SW] Background update failed:', request.url, error);
+  }));
+
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
+    const cache = await cachePromise;
     const cached = await cache.match(request);
 
     if (cached) {
