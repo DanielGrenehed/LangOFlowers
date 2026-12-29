@@ -29,8 +29,10 @@ self.addEventListener('fetch', event => {
     try {
       return await cacheUpdate;
     } catch (error) {
+      console.error('[SW] Network fetch failed:', request.url, error);
       if (request.mode === 'navigate') {
-        return await cache.match('/') || await cache.match('/index.html') || 
+        return await cache.match('/') || 
+          await cache.match('/index.html') || 
           new Response('Offline', { status: 503 });
       }
       return new Response('', {status: 503});
