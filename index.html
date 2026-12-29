@@ -124,6 +124,19 @@
       let search_el = document.getElementById("search_input");
       let data_el = document.getElementById("data");
       let all_el = false;
+      function scrollToHash() {
+        const hash = decodeURIComponent(window.location.hash.substring(1));
+        if (!hash) return;
+        const target = document.getElementById(hash.toLowerCase());
+        if (target) {
+            target.scrollIntoView({
+              behavior: "smooth",
+              block: "start"
+            });
+          return true;
+        }
+        return false;
+      }
       function addFlower(id) {
         let v = db.get(id);
         if (!v) {
@@ -168,6 +181,7 @@
           let cap_el = document.createElement("h2");
 
           cap_el.classList.add("capital_seperator");
+          cap_el.id = letter;
           cap_el.innerHTML = letter.toUpperCase();
           data_el.appendChild(cap_el);
           for (let id of ids) {
@@ -218,9 +232,11 @@
         filterFlowers(this.value);
       });
 
+      window.addEventListener("hashchange", scrollToHash);
       function setup() {
         //db = [...db.entries()].sort((a, b) => a[1][0].localeCompare(b[1][0]));
         filterFlowers(search_el.value);
+        scrollToHash();
       }
     </script>
     <script src="lof.js" onload="setup()"></script>
