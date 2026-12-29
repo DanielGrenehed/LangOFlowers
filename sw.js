@@ -13,6 +13,7 @@ self.addEventListener('fetch', event => {
  
   const request = event.request;
   if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
   const allowed = url.origin === self.location.origin ||
     url.hostname === 'fonts.googleapis.com' ||
@@ -22,11 +23,14 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
+
     if (cached) {
+      console.log("[SW] Serving cached:", request.url);
       return cached;
     }
 
     try {
+      console.log('[SW] No cache, waiting for network:', request.url);
       return await cacheUpdate;
     } catch (error) {
       console.error('[SW] Network fetch failed:', request.url, error);
