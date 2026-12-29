@@ -88,6 +88,14 @@
           background-color: #606c38;
           color: #fefae0;
         }
+        .capital_seperator {
+          font-family: "Cinzel Decorative", serif;
+          font-weight: 700;
+          font-style: italic;
+          border-bottom: 0.2rem solid var(--black-tree);
+          font-size: 3rem;
+          margin-bottom: 1rem;
+        }
         .flower_card {
           display: flex;
           justify-content: space-between;
@@ -115,11 +123,14 @@
     <script>
       let search_el = document.getElementById("search_input");
       let data_el = document.getElementById("data");
-
+      let all_el = false;
       function addFlower(id) {
+        let v = db.get(id);
+        if (!v) {
+          console.log(id, "not found in map!");
+        }
         let e = document.createElement("div");
         e.classList.add("flower_card");
-        let v = db.get(id);
         let el = document.createElement("div");
         el.classList.add("left");
         let er = document.createElement("div");
@@ -132,19 +143,51 @@
 
         data_el.appendChild(e);
       }
+      function allFlowersView() {
+        if (all_el) {
+          data_el.innerHTML = all_el;
+          return;
+        }
+        let letters = new Map();
+        for (let i = 97; i <= 122; i++) {
+          let c = String.fromCharCode(i);
+          for (let [id, v] of db) {
+            if (v[0].startsWith(c)) {
+              if (!letters.has(c)) {
+                letters.set(c, [id]);
+              } else {
+                let a = letters.get(c);
+                a.push(id);
+                letters.set(c, a);
+              }
+            }
+          }
+        }
+        for (let [letter, ids] of letters) {
+          if (ids.length < 1) continue;
+          let cap_el = document.createElement("h2");
 
+          cap_el.classList.add("capital_seperator");
+          cap_el.innerHTML = letter.toUpperCase();
+          data_el.appendChild(cap_el);
+          for (let id of ids) {
+            addFlower(id);
+          }
+        }
+        all_el = data_el.innerHTML;
+      }
+      
       function displayFlowers(ids) {
         data_el.innerHTML = "";
         if (ids === 0) {
-          console.log("No flowers found");
           return;
         }
         if (!ids) {
-          ids = [...db.entries()].map(entry => entry[0]);
-        }
-        
-        for (let id of ids) {
-          addFlower(id);
+          allFlowersView();
+        } else {
+          for (let id of ids) {
+            addFlower(id);
+          }
         }
       }
 
@@ -176,6 +219,7 @@
       });
 
       function setup() {
+        //db = [...db.entries()].sort((a, b) => a[1][0].localeCompare(b[1][0]));
         filterFlowers(search_el.value);
       }
     </script>
