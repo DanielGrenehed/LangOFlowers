@@ -239,9 +239,10 @@
       window.addEventListener("hashchange", scrollToHash);
 
       if ('serviceWorker' in navigator) {
+        const hadController = !!navigator.serviceWorker.controller;
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          if (refreshing) return;
+          if (!hadController || refreshing) return;
           refreshing = true;
           window.location.reload();
         });
