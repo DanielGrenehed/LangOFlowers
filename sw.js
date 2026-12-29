@@ -17,34 +17,22 @@ self.addEventListener('fetch', event => {
   const allowed = url.origin === self.location.origin ||
     url.hostname === 'fonts.googleapis.com' ||
     url.hostname === 'fonts.gstatic.com';
-  if (allowed) return;
+  if (!allowed) return;
 
-  even.respondWith((async () => {
+  event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
     if (cached) {
-      event.waitUntil(
-        fetch(request)
-        .then(response => {
-          if (response.ok && response.type !== 'opaque') {
-            return cache.put(request, response);
-          }
-        }).catch(() => {}));
       return cached;
     }
 
     try {
-      const response = await fetch(request);
-      if (response.ok && response.type !== 'opaque') {
-        await cache.put(request, response.clone());
-      }
-      return response;
+      return await cacheUpdate;
     } catch (error) {
       if (request.mode === 'navigate') {
-        return await cache.match('/') ||
+        return await cache.match('/') || await cache.match('/index.html') || 
           new Response('Offline', { status: 503 });
       }
-
       return new Response('', {status: 503});
     }
   })());
